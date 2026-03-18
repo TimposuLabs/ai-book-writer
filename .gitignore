@@ -1,0 +1,93 @@
+# ─────────────────────────────────────────────
+# RAHASIA & KONFIGURASI LOKAL
+# ─────────────────────────────────────────────
+.env
+*.env
+.env.local
+.env.production
+
+# ─────────────────────────────────────────────
+# OUTPUT, HASIL BUKU & CHECKPOINT
+# ─────────────────────────────────────────────
+output/
+
+# ─────────────────────────────────────────────
+# LOG
+# ─────────────────────────────────────────────
+*.log
+logs/
+
+# ─────────────────────────────────────────────
+# PYTHON
+# ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+
+# ─────────────────────────────────────────────
+# TESTING & COVERAGE
+# ─────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ─────────────────────────────────────────────
+# IDE & EDITOR
+# ─────────────────────────────────────────────
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+
+# Vim / Neovim
+*.swp
+*.swo
+*~
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ─────────────────────────────────────────────
+# SISTEM OPERASI
+# ─────────────────────────────────────────────
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+.nfs*
+
+# ─────────────────────────────────────────────
+# TEMPORARY
+# ─────────────────────────────────────────────
+*.tmp
+*.temp
+*.bak

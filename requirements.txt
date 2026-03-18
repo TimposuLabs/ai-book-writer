@@ -1,0 +1,12 @@
+# Core
+httpx>=0.27.0
+python-dotenv>=1.0.0
+
+# Telegram Bot (opsional, hanya jika pakai bot.py)
+python-telegram-bot[job-queue]>=21.0
+
+# PDF conversion (opsional)
+# pandoc harus diinstall terpisah di OS:
+#   Windows : https://pandoc.org/installing.html
+#   macOS   : brew install pandoc
+#   Ubuntu  : sudo apt install pandoc texlive-xetex
