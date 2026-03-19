@@ -12,6 +12,7 @@ bisnis, self-help, dan tutorial. Bisa dijalankan via **terminal (CLI)** maupun
 - 🤖 **Multi-Agent Pipeline** — 5 agen bekerja berurutan (sequential)
 - 📖 **Generic** — bisa buat buku bertopik apapun dari satu judul
 - 🔍 **Preview & Revisi** — lihat & edit struktur bab sebelum buku dibuat
+- 🌐 **Brave Search** — riset materi dari internet secara real-time (opsional)
 - 💻 **Mode Pemrograman** — kode runnable, syntax highlighting, output contoh
 - 🌐 **Mode Jaringan** — diagram ASCII topologi, perintah CLI, lab praktik
 - 🐳 **Mode DevOps** — Dockerfile, YAML, config file lengkap
@@ -421,17 +422,86 @@ Model alternatif di OpenRouter: https://openrouter.ai/models
 
 ---
 
+## 🔍 Brave Search API (Opsional)
+
+Brave Search API memungkinkan Research Agent mencari referensi terkini dari
+internet sebelum menulis materi tiap bab — sehingga konten buku lebih akurat
+dan up-to-date.
+
+### Cara Kerja
+
+```
+Tanpa Brave Search:
+  Research Agent → LLM generate materi dari training data
+  → Materi dari pengetahuan model (mungkin outdated)
+
+Dengan Brave Search:
+  Research Agent → Brave cari 5 referensi terbaru → LLM rangkum
+  → Materi akurat & up-to-date dari internet
+```
+
+### Setup
+
+**1. Dapatkan API key gratis:**
+Buka https://api.search.brave.com/app/keys → daftar → buat key baru
+
+**2. Tambahkan ke `.env`:**
+```env
+BRAVE_API_KEY=BSA-xxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+**3. Jalankan seperti biasa** — Brave Search otomatis aktif.
+
+### Pricing Brave Search API
+
+| Plan | Request/bulan | Harga |
+|---|---|---|
+| **Free** | 2.000 | Gratis |
+| **Base** | 20.000 | $5/bulan |
+| **Pro** | 500.000 | $40/bulan |
+
+Setiap bab menggunakan **1 request** Brave Search.
+Free tier 2.000 request/bulan cukup untuk ~160 buku.
+
+### Pengaruh ke Biaya OpenRouter
+
+Brave Search **menambah biaya OpenRouter** ~30-50% per bab karena hasil
+pencarian dimasukkan ke dalam prompt (lebih banyak token input).
+
+| | Token Input | Estimasi Biaya/bab |
+|---|---|---|
+| Tanpa Brave Search | ~1.500 token | ~$0.001 |
+| Dengan Brave Search | ~2.500 token | ~$0.002 |
+
+### Jika Tidak Ingin Pakai
+
+Kosongkan `BRAVE_API_KEY` di `.env` — sistem tetap berjalan normal
+menggunakan pengetahuan LLM saja:
+
+```env
+BRAVE_API_KEY=   # kosongkan = nonaktif
+```
+
+### File Terkait
+
+| File | Fungsi |
+|---|---|
+| `agents/brave_search.py` | Client Brave Search API |
+| `agents/researcher_agent.py` | Research Agent yang memanggil Brave Search |
+
+---
+
 ## 📦 Dependencies
 
 ```
 httpx>=0.27.0                         # HTTP client async untuk OpenRouter API
 python-dotenv>=1.0.0                  # Load konfigurasi dari .env
+markdown-pdf>=1.13.0                  # Konversi PDF (murni Python)
 python-telegram-bot[job-queue]>=21.0  # Telegram Bot (opsional)
 
-# pandoc → install di OS (bukan via pip):
-#   Windows : https://pandoc.org/installing.html
-#   macOS   : brew install pandoc
-#   Ubuntu  : sudo apt install pandoc texlive-xetex
+# Ubuntu — untuk PDF via pandoc + xelatex:
+# sudo apt install pandoc texlive-xetex fonts-noto fonts-noto-color-emoji
+# pip install weasyprint
 ```
 
 ---
@@ -458,3 +528,4 @@ python-telegram-bot[job-queue]>=21.0  # Telegram Bot (opsional)
 | 1.6.0 | Checkpoint per bab — lanjut dari bab terakhir jika error |
 | 1.7.0 | Retry 5x + backoff untuk ReadError; timeout dinaikkan ke 6 menit |
 | 1.8.0 | Fix ContextTypes import; clean shutdown Ctrl+C; global error handler |
+| 1.9.0 | Brave Search API — riset materi dari internet secara real-time |
