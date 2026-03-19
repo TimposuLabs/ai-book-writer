@@ -13,6 +13,7 @@ load_dotenv()
 # ─────────────────────────────────────────────
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+BRAVE_API_KEY      = os.getenv("BRAVE_API_KEY", "")  # Brave Search API
 
 _raw_ids = os.getenv("TELEGRAM_ALLOWED_USER_IDS", "")
 TELEGRAM_ALLOWED_USER_IDS: list[int] = (

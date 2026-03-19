@@ -1,9 +1,11 @@
 """
 AGENT 2: Research Agent (Generic + Programming + Networking)
+Menggunakan Brave Search API untuk referensi terkini dari internet.
 """
 import asyncio
 from agents.base_agent import BaseAgent
-from config.settings import MODEL_RESEARCH, MAX_TOKENS_RESEARCH
+from agents.brave_search import search_for_chapter
+from config.settings import MODEL_RESEARCH, MAX_TOKENS_RESEARCH, BRAVE_API_KEY
 
 
 SYSTEM_PROMPT = """Kamu adalah peneliti dan pakar konten senior dengan keahlian mendalam di:
@@ -14,6 +16,8 @@ SYSTEM_PROMPT = """Kamu adalah peneliti dan pakar konten senior dengan keahlian 
 - Keamanan Siber: penetration testing, defense, kriptografi
 
 Tugasmu adalah menyediakan materi AKURAT dan KOMPREHENSIF untuk setiap bab.
+Jika tersedia referensi internet terkini, gunakan sebagai bahan tambahan untuk
+memastikan informasi yang kamu berikan up-to-date.
 
 STANDAR KUALITAS:
 - Semua kode harus bisa dijalankan (tidak ada placeholder)
@@ -31,6 +35,8 @@ BAHASA PEMROGRAMAN : {prog_lang}
 BAB                : Bab {day} - {title}
 OBJECTIVE          : {objective}
 TOPIK              : {topics}
+
+{search_context}
 
 Kembalikan JSON:
 {{
@@ -87,7 +93,13 @@ async def run(outline: dict) -> dict:
     book_title = outline.get("title", "")
     book_type  = outline.get("book_type", "umum")
     prog_lang  = outline.get("programming_language") or "tidak ada"
-    print(f"    🤖 Model: {MODEL_RESEARCH}")
+
+    # Info apakah Brave Search aktif
+    if BRAVE_API_KEY:
+        print(f"    🤖 Model: {MODEL_RESEARCH} + Brave Search")
+    else:
+        print(f"    🤖 Model: {MODEL_RESEARCH} (tanpa Brave Search)")
+        print(f"       Tips: tambahkan BRAVE_API_KEY di .env untuk riset dari internet")
 
     results  = []
     chapters = outline["chapters"]
@@ -95,6 +107,16 @@ async def run(outline: dict) -> dict:
     for ch in chapters:
         topics_str = ", ".join(t["name"] for t in ch.get("topics", []))
         print(f"    📚 Researching: Bab {ch['day']} - {ch['title']}")
+
+        # Cari referensi dari internet jika Brave API tersedia
+        search_context = ""
+        if BRAVE_API_KEY:
+            search_context = await search_for_chapter(
+                book_title=book_title,
+                chapter_title=ch["title"],
+                topics=topics_str,
+                book_type=book_type,
+            )
 
         result = await agent.call_llm_json(
             SYSTEM_PROMPT,
@@ -106,6 +128,7 @@ async def run(outline: dict) -> dict:
                 title=ch["title"],
                 objective=ch.get("objective", ""),
                 topics=topics_str,
+                search_context=search_context,
             ),
         )
         results.append(result)
