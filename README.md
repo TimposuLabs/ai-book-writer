@@ -181,7 +181,7 @@ agar server sempat recover.
 ### 1. Clone / Download Project
 
 ```bash
-git clone https://github.com/username/ai-book-writer.git
+git clone https://github.com/timposulabs/ai-book-writer.git
 cd ai-book-writer
 ```
 
